@@ -3,6 +3,8 @@ package com.example.aiclippingstudio
 
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -43,19 +45,24 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ClipperScreen() {
     val context = LocalContext.current
+    val mainHandler = Handler(Looper.getMainLooper())
 
     var selectedName by remember {
         mutableStateOf("No video selected")
     }
+
     var selectedUri by remember {
         mutableStateOf<Uri?>(null)
     }
+
     var status by remember {
         mutableStateOf("Choose a video to begin.")
     }
+
     var busy by remember {
         mutableStateOf(false)
     }
+
     var clips by remember {
         mutableStateOf(listOf<ClipItem>())
     }
@@ -72,11 +79,12 @@ fun ClipperScreen() {
     }
 
     Column(
-        Modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+
         Text(
             "AI Clipping Studio",
             style = MaterialTheme.typography.headlineMedium
@@ -169,15 +177,16 @@ fun ClipperScreen() {
                                     )
                                 }
 
-                                runOnUiThread {
+                                mainHandler.post {
                                     clips = result
-                                    status = "Finished: ${result.size} clips created."
+                                    status =
+                                        "Finished: ${result.size} clips created."
                                     busy = false
                                 }
                             }
 
                     } catch (e: Exception) {
-                        runOnUiThread {
+                        mainHandler.post {
                             status = "Error: ${e.message}"
                             busy = false
                         }
@@ -186,12 +195,15 @@ fun ClipperScreen() {
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (busy) "Processing..." else "Create 30 Second Clips")
+            Text(
+                if (busy) "Processing..."
+                else "Create 30 Second Clips"
+            )
         }
 
         if (busy) {
             LinearProgressIndicator(
-                Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
@@ -207,8 +219,12 @@ fun ClipperScreen() {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(clips) { clip ->
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp)) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp)
+                        ) {
                             Text(clip.name)
                             Text("Start: ${clip.start} seconds")
                             Text("Duration: ${clip.duration} seconds")
