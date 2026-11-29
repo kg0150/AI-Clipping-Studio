@@ -27,7 +27,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p android :app:assembleDebug
+        run: run: gradle -p android :app:assembleDebug --stacktrace --info
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
