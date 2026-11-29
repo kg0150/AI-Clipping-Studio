@@ -1,0 +1,10 @@
+
+services:
+  - type: web
+    name: ai-clipping-studio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /
+    autoDeploy: true
